@@ -218,6 +218,7 @@ export default function App() {
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
+      window.setTimeout(() => setCopied(false), 3000);
     } catch {
       const area = document.createElement('textarea');
       area.value = text;
@@ -226,6 +227,7 @@ export default function App() {
       document.execCommand('copy');
       area.remove();
       setCopied(true);
+      window.setTimeout(() => setCopied(false), 3000);
     }
   }
 
@@ -318,6 +320,12 @@ export default function App() {
             <p className="hint framework-summary">
               {frameworkProfile(framework).region}. {frameworkProfile(framework).summary}
             </p>
+            {report && report.framework !== framework && (
+              <p className="hint framework-stale" role="status">
+                The report below was judged against {report.frameworkLabel}. Run the check again
+                to judge it against {frameworkProfile(framework).label}.
+              </p>
+            )}
           </div>
 
           <div className="mode-tabs" role="group" aria-label="Choose how to check">
@@ -485,10 +493,18 @@ export default function App() {
                   })}
                 </p>
               </div>
-              <div className="score" aria-label={`Score ${report.score} out of 100`}>
+              <div
+                className={`score score-${report.score >= 65 ? 'good' : report.score >= 40 ? 'mid' : 'low'}`}
+                aria-label={`Score ${report.score} out of 100`}
+              >
                 <span className="score-number">{report.score}</span>
-                <span className="score-of">out of 100</span>
-                <span className="score-word">{scoreWord(report.score)}</span>
+                <span className="score-meta">
+                  <span className="score-of">out of 100</span>
+                  <span className="score-word">{scoreWord(report.score)}</span>
+                  <span className="score-bar" aria-hidden="true">
+                    <span style={{ width: `${Math.max(0, Math.min(100, report.score))}%` }} />
+                  </span>
+                </span>
               </div>
             </div>
 
